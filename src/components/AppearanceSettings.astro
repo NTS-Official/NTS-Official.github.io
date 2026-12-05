@@ -1,0 +1,122 @@
+---
+import { platformThemes } from '../appearance/settings';
+---
+
+<div class="site-appearance" data-appearance hidden>
+    <button class="appearance-button" type="button" data-appearance-open aria-haspopup="dialog">外观</button>
+    <dialog id="site-appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title">
+        <form method="dialog">
+            <h2 id="appearance-title">网站外观</h2>
+            <label for="site-platform-preference">界面风格</label>
+            <select id="site-platform-preference" name="platform" autofocus>
+                <option value="">跟随设备</option>
+                {Object.entries(platformThemes).map(([id, label]) => <option value={id}>{label}</option>)}
+            </select>
+            <div class="appearance-actions">
+                <button class="appearance-button" type="button" data-appearance-close>关闭</button>
+                <button class="appearance-button appearance-primary" type="submit" value="apply">应用</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+
+<script>
+    import { platformPreferenceKey, platformThemes } from '../appearance/settings';
+
+    const root = document.documentElement;
+    const appearance = document.querySelector<HTMLElement>('[data-appearance]');
+    const navToggle = document.querySelector<HTMLButtonElement>('.site-sidebar-toggle');
+    if (navToggle) {
+        navToggle.hidden = false;
+        navToggle.addEventListener('click', () => {
+            const siteShell = document.querySelector('.site-shell');
+            if (!siteShell) return;
+            const collapsed = siteShell.toggleAttribute('data-nav-collapsed');
+            navToggle.setAttribute('aria-expanded', String(!collapsed));
+            navToggle.setAttribute('aria-label', collapsed ? '展开导航' : '收起导航');
+        });
+    }
+
+    const dialog = appearance?.querySelector('dialog');
+    const preference = dialog?.querySelector('select');
+    const openButton = appearance?.querySelector<HTMLButtonElement>('[data-appearance-open]');
+    if (appearance && dialog && preference && openButton && typeof dialog.showModal === 'function') {
+        const colorPreference = matchMedia('(prefers-color-scheme: dark)');
+        let applyControlColorMode: (() => void) | undefined;
+        colorPreference.addEventListener('change', ({ matches }) => {
+            root.dataset.colorMode = matches ? 'dark' : 'light';
+            applyControlColorMode?.();
+        });
+        appearance.hidden = false;
+        let trigger: HTMLElement = openButton;
+        const open = () => {
+            preference.value = root.dataset.platformPreference ?? '';
+            dialog.showModal();
+        };
+        openButton.addEventListener('click', open);
+
+        const loadControls = async () => {
+            const platform = root.dataset.platformTheme;
+            if (trigger.dataset.controlPlatform === platform) return;
+            let adapter;
+            try {
+                if (platform === 'fluent') {
+                    adapter = await import('../appearance/fluent-controls');
+                } else if (platform === 'material') {
+                    adapter = await import('../appearance/material-controls');
+                }
+            } catch (error) {
+                console.warn('外观控件加载失败，保留原有按钮', error);
+            }
+            if (platform !== root.dataset.platformTheme) return;
+            let nextTrigger: HTMLElement = openButton;
+            if (adapter) {
+                const control = adapter.appearanceButton;
+                nextTrigger = document.createElement(control.tag);
+                nextTrigger.className = openButton.className;
+                nextTrigger.textContent = openButton.textContent;
+                nextTrigger.dataset.controlPlatform = platform;
+                nextTrigger.setAttribute('aria-haspopup', 'dialog');
+                for (const [name, value] of Object.entries(control.attributes)) {
+                    nextTrigger.setAttribute(name, value);
+                }
+            }
+            const control = adapter?.appearanceButton;
+            applyControlColorMode = control && 'setColorMode' in control
+                ? () => control.setColorMode(nextTrigger, root.dataset.colorMode)
+                : undefined;
+            if (trigger === nextTrigger) return;
+            const restoreFocus = document.activeElement === trigger;
+            if (nextTrigger !== openButton) nextTrigger.addEventListener('click', open);
+            trigger.replaceWith(nextTrigger);
+            trigger = nextTrigger;
+            applyControlColorMode?.();
+            if (restoreFocus) trigger.focus();
+        };
+
+        dialog.querySelector('[data-appearance-close]')?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => {
+            if (dialog.returnValue === 'apply') {
+                dialog.returnValue = '';
+                const choice = Object.hasOwn(platformThemes, preference.value) ? preference.value : '';
+                try {
+                    if (choice) localStorage.setItem(platformPreferenceKey, choice);
+                    else localStorage.removeItem(platformPreferenceKey);
+                } catch {
+                    // 存储被禁用时，选择仍在当前页面生效。
+                }
+                root.dataset.platformPreference = choice;
+                const platform = choice || root.dataset.autoPlatform || 'classic';
+                if (platform !== root.dataset.platformTheme) {
+                    root.dataset.platformTheme = platform;
+                    document.querySelector('.site-shell')?.removeAttribute('data-nav-collapsed');
+                    navToggle?.setAttribute('aria-expanded', 'true');
+                    navToggle?.setAttribute('aria-label', '收起导航');
+                    void loadControls();
+                }
+            }
+            trigger.focus();
+        });
+        void loadControls();
+    }
+</script>

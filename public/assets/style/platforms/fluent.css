@@ -1,0 +1,321 @@
+html[data-platform-theme="fluent"] {
+    --bg-site: #f3f3f3;
+    --card-white: #fff;
+    --surface-alt: #f9f9f9;
+    --surface-hover: #ededed;
+    --text-primary: #1b1b1b;
+    --text-secondary: #3d3d3d;
+    --text-muted: #616161;
+    --accent: #005fb8;
+    --accent-dark: #004f9c;
+    --on-accent: #fff;
+    --accent-soft: #e7f0f9;
+    --border-light: #dedede;
+    --shadow-sm: 0 1px 2px #0000000a;
+    --shadow-md: 0 2px 6px #00000015;
+    --shadow-lg: 0 4px 14px #0000001c;
+    --radius-card: 8px;
+    --radius-md: 4px;
+    --site-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --site-header-bg: transparent;
+    --reader-width: 75ch;
+    --fluent-content: #fcfcfc;
+    --fluent-stroke: #00000012;
+    --fluent-mica-tint: #f3f3f3eb;
+    background: var(--bg-site);
+}
+
+html[data-platform-theme="fluent"][data-color-mode="dark"] {
+    --bg-site: #202020;
+    --card-white: #2b2b2b;
+    --surface-alt: #252525;
+    --surface-hover: #383838;
+    --text-primary: #fff;
+    --text-secondary: #e0e0e0;
+    --text-muted: #b5b5b5;
+    --accent: #60cdff;
+    --accent-dark: #95daff;
+    --on-accent: #082c3e;
+    --accent-soft: #163b4e;
+    --border-light: #474747;
+    --fluent-content: #262626;
+    --fluent-stroke: #ffffff18;
+    --fluent-mica-tint: #202020ed;
+}
+
+html[data-platform-theme="fluent"] body {
+    font-family: var(--site-font);
+    background: transparent;
+}
+
+html[data-platform-theme="fluent"] body::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(var(--fluent-mica-tint), var(--fluent-mica-tint)),
+        url("/assets/pictures/background.jpg") center / cover no-repeat;
+}
+
+html[data-platform-theme="fluent"] .site-shell {
+    --fluent-nav-width: 218px;
+    display: grid;
+    grid-template:
+        "header header" auto
+        "nav main" 1fr
+        "nav footer" auto
+        / var(--fluent-nav-width) minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+html[data-platform-theme="fluent"] .site-header {
+    grid-area: header;
+    position: relative;
+    padding: env(safe-area-inset-top) 0 0;
+    border: 0;
+    background: var(--site-header-bg);
+    backdrop-filter: none;
+}
+
+html[data-platform-theme="fluent"] .site-toolbar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    max-width: none;
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+}
+
+html[data-platform-theme="fluent"] .site-brand {
+    min-width: 0;
+    color: var(--text-primary);
+}
+
+html[data-platform-theme="fluent"] .site-brand-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: normal;
+}
+
+html[data-platform-theme="fluent"] .site-top-actions {
+    flex: 0 0 auto;
+}
+
+html[data-platform-theme="fluent"] .site-sidebar-toggle:not([hidden]) {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    min-height: 36px;
+}
+
+html[data-platform-theme="fluent"] .site-nav {
+    grid-area: nav;
+    position: sticky;
+    top: 8px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 4px 10px 12px max(8px, env(safe-area-inset-left));
+}
+
+html[data-platform-theme="fluent"] .site-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 4px 12px;
+    color: var(--text-primary);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: background-color 100ms ease, color 100ms ease;
+}
+
+html[data-platform-theme="fluent"] .site-nav-icon {
+    display: inline-grid;
+    flex: 0 0 20px;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+}
+
+html[data-platform-theme="fluent"] .site-nav-icon :is(svg, img) {
+    width: 100%;
+    height: 100%;
+}
+
+html[data-platform-theme="fluent"] .site-nav-link:hover {
+    background: var(--surface-hover);
+}
+
+html[data-platform-theme="fluent"] .site-nav-link:active {
+    color: var(--text-secondary);
+    background: var(--border-light);
+}
+
+html[data-platform-theme="fluent"] .site-nav-link[aria-current] {
+    background: var(--surface-hover);
+    font-weight: 600;
+}
+
+html[data-platform-theme="fluent"] .site-nav-indicator {
+    inset-inline-start: -1px;
+    inset-inline-end: auto;
+    inset-block: 0;
+    width: 3px;
+    height: 16px;
+    margin-block: auto;
+    border-radius: 4px;
+    background: var(--accent);
+}
+
+html[data-platform-theme="fluent"] .site-nav-link:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: -3px;
+}
+
+html[data-platform-theme="fluent"] .site-main {
+    grid-area: main;
+    min-width: 0;
+    margin-inline-end: max(8px, env(safe-area-inset-right));
+    border: 1px solid var(--fluent-stroke);
+    border-radius: 8px 8px 0 0;
+    background: var(--fluent-content);
+}
+
+html[data-platform-theme="fluent"] .site-main > .container {
+    max-width: 1180px;
+    padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+html[data-platform-theme="fluent"] .site-main .content-grid {
+    margin-block: 1.5rem 2.5rem;
+    gap: 1.25rem;
+}
+
+html[data-platform-theme="fluent"] .site-shell[data-section="blog-index"] .main-blog {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 278px), 1fr));
+    gap: 12px;
+}
+
+html[data-platform-theme="fluent"] .section-header {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+html[data-platform-theme="fluent"] .section-header::after {
+    content: none;
+}
+
+html[data-platform-theme="fluent"] .post-card {
+    transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+html[data-platform-theme="fluent"] .post-card:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+    border-color: var(--fluent-stroke);
+}
+
+html[data-platform-theme="fluent"] :is(.post-card, .sidebar-widget) .post-title {
+    font-weight: 600;
+}
+
+html[data-platform-theme="fluent"] .tag {
+    padding-inline: 0.5rem;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+}
+
+html[data-platform-theme="fluent"] .site-footer {
+    grid-area: footer;
+    padding: 1rem 0 max(1rem, env(safe-area-inset-bottom));
+    margin: 0;
+    border: 0;
+    background: transparent;
+}
+
+@media (min-width: 721px) {
+    html[data-platform-theme="fluent"] .site-shell[data-nav-collapsed] {
+        --fluent-nav-width: 64px;
+    }
+
+    html[data-platform-theme="fluent"] .site-shell[data-nav-collapsed] .site-nav-link {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    html[data-platform-theme="fluent"] .site-shell[data-nav-collapsed] .site-nav-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 720px) {
+    html[data-platform-theme="fluent"] .site-shell {
+        grid-template:
+            "header" auto
+            "nav" auto
+            "main" 1fr
+            "footer" auto
+            / minmax(0, 1fr);
+    }
+
+    html[data-platform-theme="fluent"] .site-sidebar-toggle:not([hidden]) {
+        display: none;
+    }
+
+    html[data-platform-theme="fluent"] .site-nav {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+    }
+
+    html[data-platform-theme="fluent"] .site-nav-link {
+        gap: 6px;
+        min-height: 44px;
+        padding-inline: 8px;
+    }
+
+    html[data-platform-theme="fluent"] .site-nav-indicator {
+        inset-inline: 0;
+        inset-block: auto 1px;
+        width: 16px;
+        height: 3px;
+        margin-inline: auto;
+    }
+
+    html[data-platform-theme="fluent"] .site-main {
+        margin-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-platform-theme="fluent"] :is(.site-nav-link, .post-card) {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    html[data-platform-theme="fluent"] .site-nav-link[aria-current] {
+        border-color: Highlight;
+    }
+}

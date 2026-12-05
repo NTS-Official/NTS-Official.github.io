@@ -1,0 +1,312 @@
+html[data-platform-theme="material"] {
+    --bg-site: var(--material-surface, #faf8ff);
+    --card-white: var(--material-surface-container, #eeeef8);
+    --surface-alt: var(--material-surface-container, #eeeef8);
+    --surface-hover: var(--material-surface-container-high, #e8e8f2);
+    --text-primary: var(--material-on-surface, #1a1b21);
+    --text-secondary: var(--material-on-surface-variant, #454650);
+    --text-muted: var(--material-on-surface-variant, #454650);
+    --accent: var(--material-primary, #415caa);
+    --accent-dark: var(--material-primary, #415caa);
+    --on-accent: var(--material-on-primary, #fff);
+    --accent-soft: var(--material-primary-container, #dae2ff);
+    --border-light: var(--material-outline-variant, #c6c5d0);
+    --shadow-sm: none;
+    --shadow-md: 0 1px 2px #00000030, 0 2px 6px #00000016;
+    --shadow-lg: var(--shadow-md);
+    --radius-card: 1.25rem;
+    --radius-md: 1rem;
+    --site-font: Roboto, "Noto Sans", system-ui, sans-serif;
+    --site-header-bg: var(--bg-site);
+    --reader-width: 72ch;
+    --material-selected: var(--material-secondary-container, #dde1f9);
+    --material-on-selected: var(--material-on-secondary-container, #191e33);
+    background: var(--bg-site);
+}
+
+html[data-platform-theme="material"][data-color-mode="dark"] {
+    --bg-site: var(--material-surface, #121318);
+    --card-white: var(--material-surface-container, #1e1f26);
+    --surface-alt: var(--material-surface-container, #1e1f26);
+    --surface-hover: var(--material-surface-container-high, #292a30);
+    --text-primary: var(--material-on-surface, #e4e2eb);
+    --text-secondary: var(--material-on-surface-variant, #c6c5d0);
+    --text-muted: var(--material-on-surface-variant, #c6c5d0);
+    --accent: var(--material-primary, #b5c5ff);
+    --accent-dark: var(--material-primary, #b5c5ff);
+    --on-accent: var(--material-on-primary, #09265d);
+    --accent-soft: var(--material-primary-container, #28447c);
+    --border-light: var(--material-outline-variant, #454650);
+    --material-selected: var(--material-secondary-container, #42465a);
+    --material-on-selected: var(--material-on-secondary-container, #dde1f9);
+}
+
+html[data-platform-theme="material"] body {
+    font-family: var(--site-font);
+    background: var(--bg-site);
+}
+
+html[data-platform-theme="material"] body::before {
+    content: none;
+}
+
+html[data-platform-theme="material"] .site-shell {
+    --material-navigation-height: calc(80px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template:
+        "header" auto
+        "main" 1fr
+        "footer" auto
+        / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: var(--material-navigation-height);
+}
+
+html[data-platform-theme="material"] .site-header {
+    grid-area: header;
+    position: relative;
+    padding: env(safe-area-inset-top) 0 0;
+    border: 0;
+    background: var(--site-header-bg);
+    backdrop-filter: none;
+}
+
+html[data-platform-theme="material"] .site-toolbar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    max-width: 1200px;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+
+html[data-platform-theme="material"] .site-brand {
+    min-width: 0;
+    color: var(--text-primary);
+}
+
+html[data-platform-theme="material"] .site-brand-name {
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+html[data-platform-theme="material"] .site-top-actions {
+    flex: 0 0 auto;
+}
+
+html[data-platform-theme="material"] .site-sidebar-toggle {
+    display: none;
+}
+
+html[data-platform-theme="material"] .site-nav {
+    position: fixed;
+    z-index: 15;
+    inset: auto 0 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    min-height: var(--material-navigation-height);
+    margin: 0;
+    padding: 8px max(0.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.25rem, env(safe-area-inset-left));
+    background: var(--surface-alt);
+}
+
+html[data-platform-theme="material"] .site-nav-link {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 8px 1px 10px;
+    color: var(--text-secondary);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    text-align: center;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-platform-theme="material"] .site-nav-link:not([aria-current])::before,
+html[data-platform-theme="material"] .site-nav-indicator {
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    inset-block-start: 4px;
+    inset-block-end: auto;
+    width: min(calc(100% - 2px), 64px);
+    height: 32px;
+    margin-inline: auto;
+    border-radius: 100vmax;
+    content: "";
+    transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+html[data-platform-theme="material"] .site-nav-link:hover::before {
+    background: var(--surface-hover);
+}
+
+html[data-platform-theme="material"] .site-nav-link:active::before {
+    background: var(--accent-soft);
+}
+
+html[data-platform-theme="material"] .site-nav-link[aria-current] {
+    color: var(--material-on-selected);
+    font-weight: 700;
+}
+
+html[data-platform-theme="material"] .site-nav-indicator {
+    background: var(--material-selected);
+}
+
+html[data-platform-theme="material"] .site-nav-link:active .site-nav-indicator {
+    background: var(--accent-soft);
+}
+
+html[data-platform-theme="material"] .site-nav-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+html[data-platform-theme="material"] .site-nav-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+}
+
+html[data-platform-theme="material"] .site-nav-icon :is(svg, img) {
+    width: 100%;
+    height: 100%;
+}
+
+html[data-platform-theme="material"] .site-nav-label {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+html[data-platform-theme="material"] .site-main {
+    grid-area: main;
+    min-width: 0;
+}
+
+html[data-platform-theme="material"] .site-main > .container {
+    max-width: 1200px;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+
+html[data-platform-theme="material"] .site-main .content-grid {
+    margin-block: 0.5rem 1.5rem;
+    gap: 1rem;
+}
+
+html[data-platform-theme="material"] .site-shell[data-section="blog-index"] .main-blog {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 1rem;
+}
+
+html[data-platform-theme="material"] .section-header {
+    display: block;
+    margin-block: 0 1rem;
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+html[data-platform-theme="material"] .section-header::after {
+    content: none;
+}
+
+html[data-platform-theme="material"] :is(.sidebar-widget, .post-card) {
+    border-color: transparent;
+}
+
+html[data-platform-theme="material"] .post-card {
+    transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+html[data-platform-theme="material"] .post-card:hover {
+    transform: none;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+html[data-platform-theme="material"] .post-card:has(.post-title a:is(:hover, :focus-visible)) {
+    background: var(--surface-hover);
+}
+
+html[data-platform-theme="material"] .post-title {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 500;
+}
+
+html[data-platform-theme="material"] .tag {
+    padding: 0.25rem 0.65rem;
+    color: var(--material-on-selected);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    background: var(--material-selected);
+}
+
+html[data-platform-theme="material"] .site-footer {
+    grid-area: footer;
+    margin: 0;
+    padding: 1.25rem 0;
+    border: 0;
+    background: var(--site-header-bg);
+}
+
+@media (min-width: 600px) {
+    html[data-platform-theme="material"] .site-shell {
+        grid-template:
+            "nav header" auto
+            "nav main" 1fr
+            "nav footer" auto
+            / 88px minmax(0, 1fr);
+        padding-bottom: 0;
+    }
+
+    html[data-platform-theme="material"] .site-nav {
+        grid-area: nav;
+        position: sticky;
+        inset: 0 auto auto;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        max-height: 100vh;
+        max-height: 100dvh;
+        overflow-y: auto;
+        padding: calc(12px + env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom));
+        background: var(--site-header-bg);
+    }
+
+    html[data-platform-theme="material"] .site-main .content-grid {
+        margin-block-start: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-platform-theme="material"] .site-nav-link::before,
+    html[data-platform-theme="material"] .post-card {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    html[data-platform-theme="material"] .site-nav-link[aria-current] {
+        outline: 1px solid Highlight;
+        outline-offset: -2px;
+    }
+}

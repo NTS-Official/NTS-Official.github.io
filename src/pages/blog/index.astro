@@ -11,7 +11,7 @@ const posts = await getSortedPosts();
 <BaseLayout title="所有动态 - NoTuring_Steve 的个人页面">
     <Fragment slot="head"><link rel="stylesheet" href="/assets/style/blog.css"></Fragment>
 
-    <div class="section-header">所有动态</div>
+    <h1 class="section-header">所有动态</h1>
     <AiNotice />
     {posts.map((post) => (
         <article class="post-card">

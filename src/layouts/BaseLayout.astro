@@ -1,52 +1,92 @@
 ---
-// 站点壳：header / nav / footer 的唯一来源。
-// 以前这些在 11 个 HTML 里各抄一遍，nav 的相对路径还抄错了好几处。
+import { ClientRouter, fade } from 'astro:transitions';
+import AppearanceSettings from '../components/AppearanceSettings.astro';
+import bootstrap from '../appearance/bootstrap.js?raw';
+import { materialPalette } from '../appearance/material-palette';
+import { platformPreferenceKey, platformThemes } from '../appearance/settings';
+
 const { title, description = 'NoTuring_Steve in Team Astralisium' } = Astro.props;
+const path = Astro.url.pathname;
+const section = /^\/(?:index\.html)?$/.test(path) ? 'home'
+  : /^\/blog\/(?:index\.html)?$/.test(path) ? 'blog-index'
+  : path.startsWith('/blog/') ? 'article'
+  : path.startsWith('/projects/') ? 'project'
+  : path.startsWith('/about') ? 'about' : 'other';
 
 const nav = [
-  { href: '/index.html', label: '首页' },
-  { href: '/blog/index.html', label: '文章' },
-  { href: '/projects/neolectrum', label: '项目' },
-  { href: '/about/index.html', label: '关于' },
-  { href: '/#side-bar', label: '外部' },
+  { href: '/index.html', label: '首页', section: 'home', icon: 'home' },
+  { href: '/blog/index.html', label: '文章', section: 'blog-index', icon: 'article' },
+  { href: '/projects/neolectrum', label: '项目', section: 'project', icon: 'project' },
+  { href: '/about/index.html', label: '关于', section: 'about', icon: 'about' },
+  { href: '/#side-bar', label: '外部', section: null, icon: 'external' },
 ];
+const themeBootstrap = `(() => {
+  const preferenceKey = ${JSON.stringify(platformPreferenceKey)};
+  const themes = ${JSON.stringify(Object.keys(platformThemes))};
+  ${bootstrap}
+})();`;
 ---
 
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-platform-theme="classic" data-color-mode="light" transition:animate="none">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <!-- 明确告知浏览器本站只有浅色主题，避免深色模式下被自动变暗/反色 -->
-    <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#f8fafc">
+    <meta name="color-scheme" content="light dark">
     <meta name="description" content={description}>
     <title>{title}</title>
     <link rel="icon" href="/assets/pictures/avatar_current.png">
+    <script is:inline id="site-theme-bootstrap" set:html={themeBootstrap}></script>
+    <ClientRouter fallback="swap" />
+    <style is:inline set:html={materialPalette}></style>
     <link rel="stylesheet" href="/assets/style/main.css">
     <slot name="head" />
+    <link rel="stylesheet" href="/assets/style/appearance.css">
+    <link rel="stylesheet" href="/assets/style/platforms/fluent.css">
+    <link rel="stylesheet" href="/assets/style/platforms/gnome.css">
+    <link rel="stylesheet" href="/assets/style/platforms/material.css">
+    <link rel="stylesheet" href="/assets/style/platforms/apple.css">
 </head>
 <body>
 
-<header class="site-header">
-    <div class="container header-inner">
-        <div class="logo-area">
-            <h1>NoTuring_Steve <span class="logo-suffix">in <a href="https://github.com/Team-Astralisium">Team Astralisium</a></span></h1>
+<a class="site-skip" href="#main-content">跳到正文</a>
+<div class="site-shell" data-section={section}>
+<header class="site-header" transition:persist="blog-header">
+    <div class="container site-toolbar">
+        <div class="site-brand">
+            <div class="site-brand-name"><a href="/index.html">NoTuring_Steve</a> <span class="logo-suffix">in <a href="https://github.com/Team-Astralisium">Team Astralisium</a></span></div>
             <p>一个随便写两下就跑起来的博客。。。</p>
         </div>
-        <div class="nav-links">
-            {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+        <div class="site-top-actions">
+            <button class="site-sidebar-toggle appearance-button" type="button" aria-controls="site-nav" aria-expanded="true" aria-label="收起导航" hidden>
+                <span class="site-nav-icon" data-icon="menu" aria-hidden="true"></span>
+            </button>
+            <AppearanceSettings />
         </div>
     </div>
 </header>
 
-<div class="container">
+<nav class="site-nav" id="site-nav" aria-label="主导航">
+    {nav.map((item) => {
+        const current = item.section === section ? 'page'
+            : item.section === 'blog-index' && section === 'article' ? 'location' : undefined;
+        return <a href={item.href} class="site-nav-link" aria-current={current}>
+            {current && <span class="site-nav-indicator" aria-hidden="true"></span>}
+            <span class="site-nav-icon" data-icon={item.icon} aria-hidden="true"></span>
+            <span class="site-nav-label">{item.label}</span>
+        </a>;
+    })}
+</nav>
+
+<div class="site-main"><div class="container">
     <div class="content-grid">
-        <main class="main-blog">
+        <main class="main-blog" id="main-content" tabindex="-1"
+              transition:name="blog-content" transition:animate={fade({ duration: '160ms' })}>
             <slot />
         </main>
         <slot name="aside" />
     </div>
+</div>
 </div>
 
 <footer class="site-footer">
@@ -57,5 +97,10 @@ const nav = [
         </div>
     </div>
 </footer>
+</div>
 </body>
 </html>
+
+<script>
+    import '../appearance/navigation';
+</script>

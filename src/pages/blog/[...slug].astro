@@ -22,7 +22,7 @@ const { Content } = await render(post);
                 <span>📅 {formatDate(post.data.pubDate)}</span>
                 {post.data.updatedDate && <span>🔄 更新于 {formatDate(post.data.updatedDate)}</span>}
             </div>
-            <h2 class="post-title">{displayTitle(post)}</h2>
+            <h1 class="post-title">{displayTitle(post)}</h1>
             <div class="post-body">
                 <Content />
             </div>

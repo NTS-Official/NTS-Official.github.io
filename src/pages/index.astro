@@ -8,7 +8,8 @@ const latest = await getLatestPost();
 ---
 
 <BaseLayout title="NoTuring_Steve 的个人页面">
-    <div class="section-header">项目</div>
+    <h1 class="site-visually-hidden">NoTuring_Steve 的个人页面</h1>
+    <h2 class="section-header">项目</h2>
     <article class="post-card">
         <div class="card-content" style="display: flex; gap: 1.4rem; align-items: flex-start; flex-wrap: wrap;">
             <img src="/assets/pictures/neolectrum-logo.png" alt="Neolectrum" style="width: 88px; height: auto; flex-shrink: 0; border-radius: 0.75rem;">
@@ -24,7 +25,7 @@ const latest = await getLatestPost();
         </div>
     </article>
 
-    <div class="section-header">动态</div>
+    <h2 class="section-header">动态</h2>
     <AiNotice />
     {latest && (
         <article class="post-card">
@@ -45,7 +46,7 @@ const latest = await getLatestPost();
         </article>
     )}
     <div class="post-card" style="text-align: center; padding: 1.5rem;">
-        <a href="/blog/index.html" style="color: #2563eb; font-weight: 600;">查看全部动态 →</a>
+        <a href="/blog/index.html" style="color: var(--accent-dark); font-weight: 600;">查看全部动态 →</a>
     </div>
 
     <aside slot="aside" class="sidebar" id="side-bar">
@@ -62,7 +63,7 @@ const latest = await getLatestPost();
 
         <div class="sidebar-widget">
             <h3 class="widget-title">✨ 外部链接</h3>
-            <a href="/team/"><span style="color: #2563eb;">Team Astralisium</span></a>
+            <a href="/team/"><span style="color: var(--accent-dark);">Team Astralisium</span></a>
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
             </div>
         </div>
