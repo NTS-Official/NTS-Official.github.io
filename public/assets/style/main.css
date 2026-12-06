@@ -471,8 +471,7 @@ img {
    两个要点：
    1. 用 body::before 而不是 body 的背景，因为 body 自身有 background-color
       （--bg-site 浅灰），背景图会被它盖住；
-   2. 图片上盖一层半透明白色遮罩，否则正文/卡片对比度不足，可读性会变差。
-   团队页有独立的 team.css，不受这里影响。 */
+   2. 图片上盖一层半透明白色遮罩，否则正文/卡片对比度不足，可读性会变差。 */
 html[data-platform-theme="classic"][data-color-mode="light"] body::before {
     content: '';
     position: fixed;
@@ -541,4 +540,21 @@ html[data-platform-theme="classic"][data-color-mode="light"] body::before {
     .ai-notice-text {
         font-size: 0.84rem;
     }
+}
+
+/* 首页项目卡片里没有图片时的文字占位徽标 */
+.project-logo-fallback {
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--border-light);
 }

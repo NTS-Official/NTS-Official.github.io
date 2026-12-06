@@ -1,0 +1,168 @@
+---
+// Minecraft Earth Engine（MCEE）项目介绍页。
+// 事实取自本地仓库 docs/README.md、docs/大饼.md 与 M0/M1 验证记录。
+// 仓库当前为私有且处于极早期，因此不放源码链接，并如实标注进度。
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const facts = [
+  { k: '目标版本', v: 'Minecraft 26.3' },
+  { k: '加载器', v: 'Fabric · NeoForge（Architectury）' },
+  { k: '语言构成', v: 'Kotlin · Java 25 · Zig 0.17' },
+  { k: '跨语言接口', v: 'Java FFM（java.lang.foreign），非 JNI' },
+  { k: '许可证', v: 'GPL-3.0' },
+  { k: '仓库状态', v: '私有 · 未公开' },
+];
+
+// 平台与工具链
+const stack = [
+  { name: 'Kotlin / Java 25', desc: 'Mod 侧全部逻辑，跑在 Architectury 的 common / fabric / neoforge 三模块上' },
+  { name: 'Zig 0.17', desc: '原生计算库，编成动态库由 Gradle 交叉编译到六种目标' },
+  { name: 'Java FFM', desc: '用 java.lang.foreign 调用原生库，不声明 native 方法、不使用 JNI/JNA' },
+  { name: 'Architectury no-remap', desc: '适配 26.x 不混淆 JAR：loom-no-remap + noIntermediateMappings()，交付 shadowJar' },
+];
+
+// 长期设计中的多尺度金字塔 —— 明确是规划而非已实现
+const scales = [
+  { name: 'L0 · 行星层', desc: '全世界步长 65,536 m：板块与抬升参数、海陆、粗水系、温度与风带' },
+  { name: 'L1 · 区域 / 流域层', desc: '65,536 m 瓦片、256 m 步长：地貌侵蚀、流向汇水、降水与区域生态约束' },
+  { name: 'L2 · 局部演化层', desc: '4,096 m 域：水沙、土壤、植被；高精度实验加密到 4 m / 1 m' },
+  { name: 'L3 · 体素层', desc: '16 × H × 16 区块，按 16³ Section 输出：岩层、洞穴、植被与建筑的离散化' },
+];
+
+// 里程碑进度
+const status = [
+  { label: 'M0 构建与原生加载', state: '已完成', note: '六个目标交叉编译、FFM ABI 冒烟测试、产物校验均通过' },
+  { label: 'M1 高世界原型', state: '进行中', note: '路线 C：Section 权威 + 列视图 + 垂直活动窗口，目标 8192 格' },
+  { label: 'M2 瓦片仓库与调度', state: '未开始', note: '版本化 manifest、共享边界、singleflight、提交状态机' },
+  { label: 'M3 CPU 地形与可玩闭环', state: '未开始', note: 'L0 粗地理、L1 地貌与 L3 光栅化，首个可玩版本' },
+  { label: 'M4–M7 材质 / 水沙 / GPU / 生态', state: '远期', note: '地层材质、可检验水沙、可选 Vulkan 后端、基础自然生态' },
+  { label: 'M8–M9 神经加速 / 人类活动', state: '远期', note: '有退出条件的研究项与多纪元历史，默认关闭' },
+];
+---
+
+<BaseLayout title="Minecraft Earth Engine — 过程式真实地貌世界生成 - NoTuring_Steve 的个人页面" description="MCEE：用过程式模拟生成与现实 1:1 吻合的 Minecraft 地貌地质，极早期，仓库私有">
+    <Fragment slot="head"><link rel="stylesheet" href="/assets/style/project.css"></Fragment>
+
+    <!-- 项目切换 -->
+    <nav class="proj-related" aria-label="项目导航">
+        <div class="proj-related-title">项目 / Projects</div>
+        <div class="proj-related-links">
+            <a class="proj-related-link" href="/projects/neolectrum">Neolectrum</a>
+            <a class="proj-related-link" href="/projects/illusion">Illusion</a>
+            <a class="proj-related-link" href="/projects/mcee" aria-current="page">Minecraft Earth Engine</a>
+            <a class="proj-related-link" href="/projects/ezminecraftlauncher">EzMinecraftLauncher</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="proj-hero">
+        <div class="project-logo-fallback" aria-hidden="true">MCEE</div>
+        <div class="proj-hero-text">
+            <div class="proj-eyebrow">项目 / Projects</div>
+            <h1>Minecraft Earth Engine</h1>
+            <p class="proj-sub">用过程式模拟生成真实地貌的世界引擎</p>
+            <p class="proj-desc">
+                简称 <strong>MCEE</strong>，目标是<strong>完全以过程式模拟</strong>生成地形，
+                做出和现实近乎 1:1 吻合的地貌与地质 —— 牛轭湖、矿脉、暗色岩这类真实结构，
+                而不是噪声堆出来的近似形状。
+            </p>
+            <div class="proj-badges">
+                <span class="proj-badge">World Generation</span>
+                <span class="proj-badge">Zig · Kotlin</span>
+                <span class="proj-badge">Fabric · NeoForge</span>
+                <span class="proj-badge warn">极早期 · 仓库私有</span>
+            </div>
+            <div class="proj-actions">
+                <span class="proj-note-inline">目前仓库私有，暂无公开的源码与下载链接。</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 事实表 -->
+    <section class="proj-facts">
+        {facts.map((f) => (
+            <div class="fact">
+                <div class="fact-k">{f.k}</div>
+                <div class="fact-v">{f.v}</div>
+            </div>
+        ))}
+    </section>
+
+    <!-- 当前进度：如实说明 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">当前进度</h2>
+        <p>
+            项目<strong>还处在非常早期的阶段</strong>。到目前为止真正解决的是<strong>高度限制问题</strong>：
+            把 Minecraft 的连续可交互高度目标从默认的 384 格推到
+            <strong>8192 格</strong>（<code>[-2048, 6144)</code>），并完成配套的 Mixin 高度骨架、
+            Section 存储、网络协议与存档格式改造。
+        </p>
+        <p>
+            换句话说，现在的 MCEE 更接近一个<strong>高世界原型</strong>：
+            地形模拟、水文、生态这些核心目标还在设计或规划阶段，尚未接进游戏。
+            也正是因为远未成型，仓库暂时保持私有。
+        </p>
+        <p class="proj-note">
+            首个可玩版本的目标是把 8192 格高世界跑通；384 / 4064 格只作为回归与配置层边界验证。
+            详细的实现边界与验证记录都在仓库内的 <code>docs/</code> 中。
+        </p>
+    </section>
+
+    <!-- 技术栈 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">技术栈</h2>
+        <p>Mod 侧用 Kotlin / Java，原生计算侧用 Zig，两者通过 FFM 衔接：</p>
+        <div class="proj-layers">
+            {stack.map((s, i) => (
+                <div class="layer">
+                    <div class="layer-idx">{i + 1}</div>
+                    <div class="layer-body">
+                        <div class="layer-name">{s.name}</div>
+                        <div class="layer-desc">{s.desc}</div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </section>
+
+    <!-- 长期设计 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">长期设计：多尺度空间金字塔</h2>
+        <p>
+            下面是<strong>规划中的</strong>分层结构，用来在世界尺度与局部精度之间取平衡：
+            全球 1 km 网格单是一个 <code>f32</code> 场就要 3.6 GB，
+            因此高分辨率只用于选定区域。
+        </p>
+        <div class="proj-grid">
+            {scales.map((s) => (
+                <div class="proj-card">
+                    <h3>{s.name}</h3>
+                    <p>{s.desc}</p>
+                </div>
+            ))}
+        </div>
+        <p class="proj-note">
+            愿景里的平面世界水平跨度约 3000 万格，面积约为地球表面积的 1.76 倍 —— 这是游戏空间规模，
+            不代表采用球面地理模型。演化愿景是先做完单次地质 / 水文生成与基础生态，
+            聚落、道路、古遗迹与跨纪元反馈都留到远期。
+        </p>
+    </section>
+
+    <!-- 里程碑 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">路线图</h2>
+        <div class="proj-status">
+            {status.map((s) => (
+                <div class="status-row">
+                    <div class="status-label">{s.label}</div>
+                    <div class={'status-state ' + (s.state === '已完成' ? 'done' : s.state === '进行中' ? 'wip' : 'dropped')}>{s.state}</div>
+                    <div class="status-note">{s.note}</div>
+                </div>
+            ))}
+        </div>
+        <p class="proj-note">
+            每个里程碑都要先提交设计、测试结果与资源记录，再扩大范围。
+            未测量的工作不承诺工期，也不把交叉编译成功等同于目标平台运行通过。
+        </p>
+    </section>
+</BaseLayout>

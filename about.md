@@ -8,12 +8,13 @@
 
 现在改成 **Astro** 静态生成：内容与模板分离，列表页和首页自动生成，**博客的文章网址保持不变**。
 
-站点包含两部分，设计体系完全不同，所以各自独立：
+站点全部页面共用一套设计体系（`public/assets/style/*.css`），
+统一由 `src/layouts/BaseLayout.astro` 提供页头、导航与页脚。
 
-| | 页面 | 样式 | 布局 |
-| --- | --- | --- | --- |
-| 博客 | 首页 / 动态列表 / 文章 / 关于 / 404 | `public/assets/style/*.css` | `src/layouts/BaseLayout.astro` |
-| 团队 | `/team/` | `src/styles/team.css` | 自成一体，不复用 BaseLayout |
+| | 页面 | 样式 |
+| --- | --- | --- |
+| 博客 | 首页 / 动态列表 / 文章 / 关于 / 理念 / 404 | `public/assets/style/main.css`、`about.css` 等 |
+| 项目 | `/projects/neolectrum`、`/projects/illusion`、`/projects/mcee`、`/projects/ezminecraftlauncher` | `public/assets/style/project.css` |
 
 ## 日常使用
 
@@ -62,22 +63,20 @@ npm run new "文章标题" -- --tags "Kotlin,Neoforge"
 - 新建脚本分配文件名时会同时检查 `.md` 和 `.html`，并以 `flag:'wx'` 写入，**不会覆盖已有文章**。
 - 发布 = `git push` 到 `personal` 分支，GitHub Actions 自动构建部署。
 
-## 编辑团队页
+## 项目页
 
-页面：`src/pages/team/index.astro`，样式：`src/styles/team.css`。
+三个项目页都在 `src/pages/projects/<name>/index.astro`，共用 `public/assets/style/project.css`，
+并复用 `BaseLayout`。首页的项目卡片数据在 `src/pages/index.astro` 顶部的 `projects` 数组里，
+加项目要同时在那里加一条。
 
-成员和作品是数据驱动的，加人/加作品只要在文件顶部的 `members` / `works` 数组里加一条，
-不用碰 HTML：
+| 项目 | 网址 | 资料来源 |
+| --- | --- | --- |
+| Neolectrum | `/projects/neolectrum` | 仓库 `NTS-Official/wgpu-mc-neo` |
+| Illusion | `/projects/illusion` | 仓库 `NTS-Official/Illusion` 的 `docs/README_ZH.md` 与开发日志 |
+| Minecraft Earth Engine | `/projects/mcee` | 本地仓库 `D:/Projects/MinecraftMod/MinecraftEarthEngine/docs/`；仓库私有，页面不含源码链接 |
+| EzMinecraftLauncher | `/projects/ezminecraftlauncher` | 仓库 `NTS-Official/EzMinecraftLauncher` 的 README 与 `docs/overview.md` |
 
-```js
-const members = [
-  { avatar: '林', name: 'Stargray Lin', role: '创始人', bio: '……',
-    socials: [{ href: 'https://github.com/…', icon: 'fab fa-github', label: 'GitHub' }] },
-];
-```
-
-作品的 `image` 留空时不会输出 background-image。
-（原来两个作品卡里把 `<!--占位注释-->` 塞进了 `url()`，会产生非法 CSS，已移除。）
+MCEE 目前极早期（只打通 8192 格高度原型），页面按这个状态如实描述，不写不存在的公开仓库链接。
 
 ## 为什么博客文章网址没变
 
@@ -89,9 +88,9 @@ build: { format: 'preserve' }   // 保留 .html 扩展名；index.astro 仍输�
 trailingSlash: 'ignore'         // 页面间混用 index.html 与 2026/6.html 两种链接
 ```
 
-团队页的网址是 `/team/`（产物 `dist/team/index.html`）。注意 `preserve` 下带斜杠的
-非 index 路由会输出成 `x/index.html`，所以 `/team/` 可用，但 `/team` 无斜杠形式不行——
-站内链接统一写 `/team/`。
+项目页用目录形式的 `index.astro`（`projects/<name>/index.astro`），产物是
+`dist/projects/<name>/index.html`，网址 `/projects/<name>`。注意 `preserve` 下带斜杠的
+非 index 路由会输出成 `x/index.html`，站内链接统一不带尾斜杠。
 
 ## 目录结构
 
@@ -103,13 +102,19 @@ src/
   content/blog/2026/*.md     文章正文
   layouts/BaseLayout.astro   博客 header / nav / footer 的唯一来源
   lib/posts.ts               排序、日期格式化、路径推导
-  styles/team.css            团队页样式（由 Astro 打包）
   pages/
-    index.astro              博客首页（自动取最新一篇，已弃用的会被跳过）
+    index.astro              首页（项目卡片 + 自动取最新一篇动态）
     blog/index.astro         动态列表（自动按日期排序）
     blog/[...slug].astro     文章详情
-    about/index.astro        关于
-    team/index.astro         星辰元素团队页
+    about/
+      index.astro           关于
+      philosophy/index.astro 理念（关于页卡片下方的蓝色对称入口）
+    projects/
+      neolectrum/index.astro Neolectrum 项目页
+      illusion/index.astro   Illusion 项目页
+      mcee/index.astro       Minecraft Earth Engine 项目页
+      ezminecraftlauncher/
+        index.astro          EzMinecraftLauncher 项目页
     404.astro                自定义 404
 scripts/
   astro.mjs                  跨平台的 astro 包装器（见下）
@@ -168,5 +173,6 @@ deploy-pages@v4 目前都指向 Node.js 20，GitHub 会在日志里给出弃用�
 
 - 首页/关于页的头像用的是 raw.githubusercontent.com 上 personal 分支的图片，
   该分支若被删除头像就会挂；本地 public/assets/pictures/avatar_current.png 是另一份。
-- public/assets/pictures/background.jpg 目前没有任何页面引用，可以考虑删除。
-- 团队页的作品卡没有配图（原来就是空的）。
+- Illusion 的 logo 来自官方仓库 `assets/logo_flat_white.jpg`（白底紫字横幅）；
+  `illusion-thumb.jpg` 是从它左侧图标裁出的方形缩略图，供首页项目卡片使用。
+- MCEE 没有 logo，首页用 CSS 文字徽标 `.project-logo-fallback` 占位；仓库私有，不提供源码链接。

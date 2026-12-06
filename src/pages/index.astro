@@ -5,25 +5,64 @@ import { getLatestPost, formatDate, displayTitle, postPath } from '../lib/posts'
 
 // 首页"动态"栏以前要手动把最新一篇同步过来，现在自动取（已弃用的文章会被跳过）。
 const latest = await getLatestPost();
+
+const projects = [
+  {
+    title: 'Neolectrum',
+    href: '/projects/neolectrum',
+    logo: '/assets/pictures/neolectrum-logo.png',
+    alt: 'Neolectrum',
+    desc: '用 Rust 与 WebGPU 重写的 Minecraft 渲染引擎，把渲染后端换成 Vulkan 或 DirectX 12。NeoForge 模组，目前处于 alpha。',
+    tags: ['Rust', 'WebGPU', 'NeoForge'],
+  },
+  {
+    title: 'Illusion',
+    href: '/projects/illusion',
+    logo: '/assets/pictures/illusion-thumb.jpg',
+    alt: 'Illusion',
+    desc: '基于 DirectX 12 的 Minecraft NeoForge 模组，把光追、网格着色器、TAA 与 DLSS/FSR/XeSS 带进游戏。实验性项目。',
+    tags: ['C++26', 'DirectX 12', 'NeoForge'],
+  },
+  {
+    title: 'Minecraft Earth Engine',
+    href: '/projects/mcee',
+    logo: null,
+    badge: 'MCEE',
+    alt: '',
+    desc: '用完全过程式模拟生成地形，追求与现实近乎 1:1 的地貌地质（牛轭湖、矿脉、暗色岩）。极早期，仓库私有。',
+    tags: ['Zig', 'Kotlin', '世界生成'],
+  },
+  {
+    title: 'EzMinecraftLauncher',
+    href: '/projects/ezminecraftlauncher',
+    logo: null,
+    badge: 'EZMC',
+    alt: '',
+    desc: '纯 Zig 手写、零第三方依赖的 Minecraft 启动器。不用浏览器和 WebView，自绘 WinUI 3 界面与真正的 Mica。',
+    tags: ['Zig', 'Win32', 'Direct3D 11'],
+  },
+];
 ---
 
 <BaseLayout title="NoTuring_Steve 的个人页面">
     <h1 class="site-visually-hidden">NoTuring_Steve 的个人页面</h1>
     <h2 class="section-header">项目</h2>
-    <article class="post-card">
-        <div class="card-content" style="display: flex; gap: 1.4rem; align-items: flex-start; flex-wrap: wrap;">
-            <img src="/assets/pictures/neolectrum-logo.png" alt="Neolectrum" style="width: 88px; height: auto; flex-shrink: 0; border-radius: 0.75rem;">
-            <div style="flex: 1; min-width: 220px;">
-                <h2 class="post-title"><a href="/projects/neolectrum">Neolectrum</a></h2>
-                <p class="post-excerpt">用 Rust 与 WebGPU 重写的 Minecraft 渲染引擎，把渲染后端换成 Vulkan 或 DirectX 12。NeoForge 模组，目前处于 alpha。</p>
-                <div class="post-tags">
-                    <span class="tag">#Rust</span>
-                    <span class="tag">#WebGPU</span>
-                    <span class="tag">#NeoForge</span>
+    {projects.map((project) => (
+        <article class="post-card">
+            <div class="card-content" style="display: flex; gap: 1.4rem; align-items: flex-start; flex-wrap: wrap;">
+                {project.logo
+                    ? <img src={project.logo} alt={project.alt} style="width: 88px; height: auto; flex-shrink: 0; border-radius: 0.75rem;">
+                    : <div class="project-logo-fallback" aria-hidden="true">{project.badge}</div>}
+                <div style="flex: 1; min-width: 220px;">
+                    <h2 class="post-title"><a href={project.href}>{project.title}</a></h2>
+                    <p class="post-excerpt">{project.desc}</p>
+                    <div class="post-tags">
+                        {project.tags.map((tag) => <span class="tag">#{tag}</span>)}
+                    </div>
                 </div>
             </div>
-        </div>
-    </article>
+        </article>
+    ))}
 
     <h2 class="section-header">动态</h2>
     <AiNotice />
@@ -63,8 +102,9 @@ const latest = await getLatestPost();
 
         <div class="sidebar-widget">
             <h3 class="widget-title">✨ 外部链接</h3>
-            <a href="/team/"><span style="color: var(--accent-dark);">Team Astralisium</span></a>
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="https://github.com/NTS-Official" style="color: var(--accent-dark);">GitHub</a>
+                <a href="https://space.bilibili.com/646854677" style="color: var(--accent-dark);">Bilibili</a>
             </div>
         </div>
     </aside>

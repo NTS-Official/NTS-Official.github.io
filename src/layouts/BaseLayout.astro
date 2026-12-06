@@ -5,7 +5,7 @@ import bootstrap from '../appearance/bootstrap.js?raw';
 import { materialPalette } from '../appearance/material-palette';
 import { platformPreferenceKey, platformThemes } from '../appearance/settings';
 
-const { title, description = 'NoTuring_Steve in Team Astralisium' } = Astro.props;
+const { title, description = 'NoTuring_Steve 的个人页面' } = Astro.props;
 const path = Astro.url.pathname;
 const section = /^\/(?:index\.html)?$/.test(path) ? 'home'
   : /^\/blog\/(?:index\.html)?$/.test(path) ? 'blog-index'
@@ -54,7 +54,7 @@ const themeBootstrap = `(() => {
 <header class="site-header" transition:persist="blog-header">
     <div class="container site-toolbar">
         <div class="site-brand">
-            <div class="site-brand-name"><a href="/index.html">NoTuring_Steve</a> <span class="logo-suffix">in <a href="https://github.com/Team-Astralisium">Team Astralisium</a></span></div>
+            <div class="site-brand-name"><a href="/index.html">NoTuring_Steve</a></div>
             <p>一个随便写两下就跑起来的博客。。。</p>
         </div>
         <div class="site-top-actions">
@@ -91,7 +91,7 @@ const themeBootstrap = `(() => {
 
 <footer class="site-footer">
     <div class="container footer-inner">
-        <div>Website © Copyright 2026 Team Astralisium, All Rights Reserved.</div>
+        <div>Website © Copyright 2026 NoTuring_Steve, All Rights Reserved.</div>
         <div class="footer-links">
             <a href="https://creativecommons.org/licenses/by-sa/4.0/">内容许可：CC-BY-SA 4.0</a>
         </div>

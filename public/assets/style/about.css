@@ -64,13 +64,38 @@
     background: var(--accent);
     color: var(--on-accent);
 }
-.team-badge {
+
+/* 「理念」标题：与「关于」同样的排版，但用蓝色强调 */
+.philosophy-header {
+    color: var(--accent-dark);
+}
+
+.philosophy-header:after {
+    background: var(--accent-dark);
+}
+
+/* 关于 / 理念 页底部的对称入口，与顶部 section-header 对齐呼应 */
+.about-philosophy-link {
     display: inline-block;
-    background: var(--accent);
-    color: var(--on-accent);
-    padding: 0.3rem 0.9rem;
-    border-radius: 40px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    margin-left: 0.5rem;
+    position: relative;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--accent-dark);
+    margin-top: 0.4rem;
+}
+
+.about-philosophy-link:after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 50px;
+    height: 3px;
+    background: var(--accent-dark);
+    border-radius: 3px;
+}
+
+.about-philosophy-link:hover {
+    color: var(--accent);
 }

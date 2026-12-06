@@ -1,0 +1,213 @@
+---
+// EzMinecraftLauncher 项目介绍页。
+// 事实取自官方仓库 README.md 与 docs/overview.md。
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const repo = 'https://github.com/NTS-Official/EzMinecraftLauncher';
+const overview = 'https://github.com/NTS-Official/EzMinecraftLauncher/blob/main/docs/overview.md';
+
+const facts = [
+  { k: '语言', v: '纯 Zig 0.17.1' },
+  { k: '界面', v: 'Win32 · Direct3D 11 · Direct2D / DirectWrite' },
+  { k: '视觉', v: 'WinUI 3 / Fluent Design · 真正的 DWM Mica' },
+  { k: '目标平台', v: 'Windows 10 1809+ / Windows 11' },
+  { k: '第三方依赖', v: '零（build.zig.zon 的 dependencies 为空）' },
+  { k: '许可证', v: 'Apache-2.0' },
+];
+
+// 核心卖点
+const highlights = [
+  {
+    title: '没有浏览器，没有 WebView',
+    body: '窗口、消息循环、D3D11 合成交换链与 DirectComposition 全由平台层自己持有，界面用 Direct2D / DirectWrite 手绘。不嵌浏览器内核，不靠 Web 框架。',
+  },
+  {
+    title: '零运行时依赖',
+    body: '没有 .NET、Tauri、Electron 之类的脚手架。build.zig.zon 的 dependencies 是空的，Win32 头文件由构建系统在构建期翻译。单个 exe 即可运行。',
+  },
+  {
+    title: '真正的 Mica',
+    body: '自己创建带 WS_EX_NOREDIRECTIONBITMAP 的窗口，走 D3D11 → DXGI → DirectComposition 的交换链，把背景清成透明让 DWM 的 Mica 透过来。ID2D1HwndRenderTarget 做不到这一点。',
+  },
+  {
+    title: '懒加载，空载开销低',
+    body: '只有主页在启动时构建；日志、实例列表、Java 枚举、版本 JSON、字体格式都是首次用到才加载。停在主页的工作集约 84 MiB。',
+  },
+];
+
+// 依赖方向：app → ui → platform，ui → core，platform → core
+const layers = [
+  { name: 'app（main.zig）', desc: '命令行解析，分发到 GUI / print-command / list-versions 等入口；启动时注入 std.Io 与环境变量' },
+  { name: 'ui', desc: 'WinUI 3 设计令牌、运行时主题、控件视觉、NavigationView 外壳与五个页面；纯 std 的文本缓冲区可单测' },
+  { name: 'platform/win', desc: '唯一接触 Win32 的一层：自持窗口、消息泵、D3D11 交换链、DirectComposition、Direct2D 渲染、系统主题与 Mica' },
+  { name: 'core', desc: '纯 std，无 win32、无渲染：版本解析、离线认证、参数展开、资源校验、下载、Java 探测、实例存储、配置与日志' },
+];
+
+const pages = [
+  { name: '主页', desc: '选实例、填用户名、启动 / 取消，显示阶段、进度与环境摘要' },
+  { name: '版本', desc: '列出 26.x 版本，可直接启动、校验修复、开新实例或打开版本目录' },
+  { name: '实例', desc: '隔离存档目录，独立内存 / Java / JVM 参数；新建、复制、设为默认、删除' },
+  { name: '设置', desc: '外观主题与强调色、账户、游戏目录、Java 运行时、日志与诊断导出' },
+  { name: '日志', desc: '启动与运行日志，可清空、自动滚动；文件按 UTC 记录，页面按本地时区显示' },
+];
+
+const commands = [
+  { flag: '--list-versions', desc: '列出 versions\\ 下的 26.x 版本' },
+  { flag: '--print-command <版本> [用户名]', desc: '只解析并打印最终 java 命令行，不启动' },
+  { flag: '--verify <版本> [用户名]', desc: '校验并修复版本文件，不启动' },
+  { flag: '--install-java <版本|组件>', desc: '下载版本要求的 Mojang Java 运行时' },
+  { flag: '--diagnostics', desc: '导出系统、配置、日志尾部到 diagnostics.txt' },
+  { flag: '--no-assets / --root <目录>', desc: '跳过资源校验 / 指定游戏目录' },
+];
+
+const limits = [
+  { label: '版本范围', state: '受限', note: '只解析 26.x，不支持旧版 minecraftArguments 格式' },
+  { label: '登录方式', state: '受限', note: '仅离线模式，没有微软账号登录' },
+  { label: '整合包导入', state: '未实现', note: '实例可新建/删除/复制/改名，但尚不能导入整合包' },
+  { label: 'mods 管理', state: '未实现', note: 'README 中列为未来可能的方向' },
+  { label: '跨平台', state: '未计划', note: '无浏览器/WebUI 的跨平台目前只是 flag，实际未规划' },
+  { label: '项目存续', state: '不确定', note: 'README 明示：视作者心情随时可能废弃' },
+];
+---
+
+<BaseLayout title="EzMinecraftLauncher — 纯 Zig 手写的 Minecraft 启动器 - NoTuring_Steve 的个人页面" description="EzMinecraftLauncher：纯 Zig 手写、零第三方依赖的 Minecraft 启动器，不用浏览器和 WebView，自绘 WinUI 3 界面">
+    <Fragment slot="head"><link rel="stylesheet" href="/assets/style/project.css"></Fragment>
+
+    <!-- 项目切换 -->
+    <nav class="proj-related" aria-label="项目导航">
+        <div class="proj-related-title">项目 / Projects</div>
+        <div class="proj-related-links">
+            <a class="proj-related-link" href="/projects/neolectrum">Neolectrum</a>
+            <a class="proj-related-link" href="/projects/illusion">Illusion</a>
+            <a class="proj-related-link" href="/projects/mcee">Minecraft Earth Engine</a>
+            <a class="proj-related-link" href="/projects/ezminecraftlauncher" aria-current="page">EzMinecraftLauncher</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="proj-hero">
+        <div class="project-logo-fallback" aria-hidden="true">EZMC</div>
+        <div class="proj-hero-text">
+            <div class="proj-eyebrow">项目 / Projects</div>
+            <h1>EzMinecraftLauncher</h1>
+            <p class="proj-sub">纯 Zig 手写、零第三方依赖的 Minecraft 启动器</p>
+            <p class="proj-desc">
+                一个用 <strong>Zig + Win32 + D3D11 + Direct2D</strong> 手写的离线 Minecraft 启动器。
+                窗口、消息循环、交换链和界面全部自己实现 ——
+                <strong>没有浏览器，没有 WebView，没有 .NET / Tauri / Electron</strong>。
+                界面参照 <strong>WinUI 3 / Fluent Design</strong>，背景是真正的 DWM Mica。
+            </p>
+            <div class="proj-badges">
+                <span class="proj-badge">Zig 0.17.1</span>
+                <span class="proj-badge">Zero Dependencies</span>
+                <span class="proj-badge">WinUI 3 Style</span>
+                <span class="proj-badge warn">Pet project · 随时可能废弃</span>
+            </div>
+            <div class="proj-actions">
+                <a class="proj-btn primary" href={repo}>源码仓库</a>
+                <a class="proj-btn" href={overview}>技术概览</a>
+                <a class="proj-btn" href={repo + '/issues'}>问题反馈</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 事实表 -->
+    <section class="proj-facts">
+        {facts.map((f) => (
+            <div class="fact">
+                <div class="fact-k">{f.k}</div>
+                <div class="fact-v">{f.v}</div>
+            </div>
+        ))}
+    </section>
+
+    <!-- 核心特性 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">为什么写它</h2>
+        <p>
+            这个 pet project 一半是玩 Zig、Win32 和 Direct3D，另一半是想证明一件事：
+            <strong>即使不用浏览器和 WebView 这类脚手架，也能做出体面的跨平台图形程序</strong>，
+            而不必浪费系统内存。作者直言，见过的不少社区启动器依赖 .NET 或 Webview，视觉虽好，但代价没必要。
+        </p>
+        <div class="proj-grid">
+            {highlights.map((h) => (
+                <div class="proj-card">
+                    <h3>{h.title}</h3>
+                    <p>{h.body}</p>
+                </div>
+            ))}
+        </div>
+    </section>
+
+    <!-- 架构 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">架构</h2>
+        <p>依赖方向是单向的：<code>app → ui → platform</code>，<code>ui → core</code>，<code>platform → core</code>。core 不依赖任何上层。</p>
+        <div class="proj-layers">
+            {layers.map((l, i) => (
+                <div class="layer">
+                    <div class="layer-idx">{i + 1}</div>
+                    <div class="layer-body">
+                        <div class="layer-name">{l.name}</div>
+                        <div class="layer-desc">{l.desc}</div>
+                    </div>
+                </div>
+            ))}
+        </div>
+        <p class="proj-note">
+            <code>core</code> 里没有任何 Win32 或渲染导入，平台相关的东西由 <code>main</code> 在启动时注入。
+            所以核心逻辑换平台不用改 —— 自绘界面则是为了做出圆角、强调色描边、焦点环与 Fluent 图标，同时保持零第三方依赖。
+        </p>
+    </section>
+
+    <!-- 五个页面 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">界面</h2>
+        <p>NavigationView 外壳下挂五个页面：</p>
+        <div class="proj-grid">
+            {pages.map((p) => (
+                <div class="proj-card">
+                    <h3>{p.name}</h3>
+                    <p>{p.desc}</p>
+                </div>
+            ))}
+        </div>
+    </section>
+
+    <!-- 命令行 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">命令行</h2>
+        <p>除了图形界面，常用的检查与维护操作都能从命令行做：</p>
+        <div class="proj-status">
+            {commands.map((c) => (
+                <div class="status-row cmd-row">
+                    <div class="status-label"><code>{c.flag}</code></div>
+                    <div class="status-note">{c.desc}</div>
+                </div>
+            ))}
+        </div>
+        <p class="proj-note">
+            构建用 <code>zig build</code>（生成单 exe）、<code>zig build run</code> 直接运行、
+            <code>zig build test</code> 跑 68 个核心 + 23 个 UI 单元测试，无需窗口。
+        </p>
+    </section>
+
+    <!-- 已知边界 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">已知边界</h2>
+        <div class="proj-status">
+            {limits.map((l) => (
+                <div class="status-row">
+                    <div class="status-label">{l.label}</div>
+                    <div class="status-state dropped">{l.state}</div>
+                    <div class="status-note">{l.note}</div>
+                </div>
+            ))}
+        </div>
+        <p class="proj-note">
+            当前范围：离线认证、26.x 版本解析与启动、实例隔离、Java 运行时枚举与自动下载、
+            设置持久化、结构化日志与诊断导出。较新的 26.x 版本已不再需要本程序解压 natives，
+            游戏自己会处理。
+        </p>
+    </section>
+</BaseLayout>

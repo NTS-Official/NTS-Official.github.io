@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+    title="理念 - NoTuring_Steve 的个人页面"
+    description="关于 NoTuring_Steve 的创作理念：原生观感、高性能、拒绝捆绑浏览器与运行时、永远求新求异"
+>
+    <Fragment slot="head">
+        <link rel="stylesheet" href="/assets/style/about.css" />
+    </Fragment>
+
+    <h1 class="section-header philosophy-header">理念</h1>
+    <article class="post-card">
+        <div class="card-content">
+            <div class="about-section">
+                <h3>原生观感，而不是「像原生」</h3>
+                <p>
+                    我的作品 —— 无论是 <a href="/projects/illusion">Illusion</a>、
+                    <a href="/projects/ezminecraftlauncher">EzMinecraftLauncher</a>，
+                    还是 <a href="/projects/neolectrum">Neolectrum</a> —— 都在尽力追求<strong>原生观感与高性能</strong>。
+                    Illusion 直接接管 D3D12 渲染后端，EzMinecraftLauncher 用 Win32 + D3D11 + Direct2D 手绘 WinUI 3 风格的界面，
+                    它们都不是拿一层 Web 视图去模拟一个应用该有的样子。
+                </p>
+                <p>
+                    这个网站本身也是同一套想法的结果：你会看到它的 UI 外观<strong>随平台切换</strong> ——
+                    Windows 上的 Fluent、Linux 上的 GNOME、Android 上的 Material You，还有 macOS / iOS 与经典样式。
+                    这不是为了炫技，而是认为一个页面本该融入你正在使用的系统，而不是把所有平台抹平成同一种样子。
+                </p>
+            </div>
+
+            <div class="about-section">
+                <h3>我厌恶捆绑浏览器和运行时</h3>
+                <p>
+                    我非常厌恶那种把「浏览器」和运行环境一起打包塞进应用里的做法。
+                    明明可以直接用系统已有的能力把事情做好，却非要为了开发省事拉一整套 WebView 或跨平台运行时进来，
+                    换来的是更高的内存占用、更慢的启动，以及一个在任何系统上都显得格格不入的界面。
+                </p>
+                <p>
+                    这不是反对第三方框架本身 —— 而是反对<strong>本末倒置</strong>：
+                    当「能不能少写几行代码」比「这个程序该是什么样」更重要时，做出来的东西就失去了灵魂。
+                    EzMinecraftLauncher 的 <code>build.zig.zon</code> 里依赖是空的，这本身就是一种表态。
+                </p>
+            </div>
+
+            <div class="about-section">
+                <h3>永远求新求异</h3>
+                <p>
+                    最后一条很简单：<strong>永远求新求异</strong>。
+                    与其把成熟的东西再打磨一遍，我更愿意去碰那些还没人做、或者大家都觉得「没必要」的方向 ——
+                    把渲染后端换成 D3D12，做混合路径追踪，用纯 Zig 手写一个启动器，给 Minecraft 做 8192 格的高度实验。
+                </p>
+                <p>
+                    这些项目大多实验性极强，有些可能永远不会发布稳定版。
+                    但对我来说，探索本身比交付一个完美的成品更有意思。
+                </p>
+            </div>
+        </div>
+    </article>
+
+    <a class="about-philosophy-link" href="/about/index.html">← 关于</a>
+</BaseLayout>

@@ -398,3 +398,97 @@
         justify-self: start;
     }
 }
+
+/* ---------- 宽幅 logo 变体（Illusion 官方横幅 logo） ---------- */
+.proj-logo.wide {
+    width: min(280px, 100%);
+}
+
+/* ---------- 项目间切换导航 ---------- */
+.proj-related {
+    background: var(--card-white);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.proj-related-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.8rem;
+}
+
+.proj-related-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.proj-related-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 1rem;
+    border-radius: 40px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid var(--border-light);
+    background: var(--surface-alt);
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.proj-related-link:hover {
+    border-color: var(--accent);
+    color: var(--accent-dark);
+}
+
+.proj-related-link[aria-current="page"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+@media (max-width: 880px) {
+    .proj-logo.wide {
+        width: min(220px, 100%);
+    }
+}
+
+/* 路线图中尚未开始的节点 */
+.proj-tag.tag-pending {
+    opacity: 0.6;
+    text-decoration: line-through;
+}
+
+/* Hero 里的行内说明文字 */
+.proj-note-inline {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* 命令行参数表：只有参数与说明两列 */
+.status-row.cmd-row {
+    grid-template-columns: minmax(180px, 260px) 1fr;
+}
+
+.status-row.cmd-row .status-label code {
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    font-size: 0.82rem;
+    background: var(--surface-alt);
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    word-break: break-word;
+}
+
+@media (max-width: 640px) {
+    .status-row.cmd-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+    }
+}

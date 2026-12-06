@@ -1,0 +1,204 @@
+---
+// Illusion（幻光影现）项目介绍页。
+// 事实取自官方仓库 README_ZH.md 与开发日志（src/content/blog/2026/10-13.md）。
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const repo = 'https://github.com/NTS-Official/Illusion';
+const mcdr = 'https://github.com/NTS-Official/MCDR';
+const dxmod = 'https://github.com/366862732/DirectXmod';
+const mcmod = 'https://www.mcmod.cn/class/32440.html';
+const docs = 'https://github.com/NTS-Official/Illusion/blob/main/docs/overview.md';
+
+// 项目事实
+const facts = [
+  { k: '模组版本', v: 'Minecraft 26.3 · NeoForge' },
+  { k: '渲染后端', v: 'DirectX 12 Ultimate' },
+  { k: '语言构成', v: 'C++26 · Kotlin · Java 25 · Rust · Zig' },
+  { k: '跨语言接口', v: '纯 C ABI 动态库 + Java FFM（0 个 JNI 声明）' },
+  { k: '许可证', v: 'LGPL-2.1（源码）· 资产保留所有权利' },
+  { k: '命名空间', v: 'com.nts.illusion' },
+];
+
+// 架构：C++ 侧动态库 + Java 侧模组
+const layers = [
+  { name: 'MCDR（native）', desc: 'C++26 动态库。D3D12 设备、管线、着色器编译、光追与降噪、升频与帧生成' },
+  { name: 'C ABI 边界', desc: '纯 C 导出函数，跨语言只传 ABI 稳定的数据结构，不依赖 JVM 类型' },
+  { name: 'FFM 桥接', desc: 'Java 25 java.lang.foreign，Linker.nativeLinker() 生成 downcall，全仓 0 个 native 声明' },
+  { name: 'Illusion（mod）', desc: 'Kotlin / Java 侧。接进 NeoForge，管配置、界面与平台适配，把渲染任务递到 native' },
+  { name: '厂商 SDK', desc: 'Streamline 2.14、DLSS、FSR Redstone 2.3、XeSS 3、RTX Dev Kit 2' },
+];
+
+const highlights = [
+  {
+    title: '为 Windows 特化的图形实验平台',
+    body: '起点是做一个 Windows 平台特化的 Radiance 类似物。在意识到 wgpu 的能力边界后转向 DirectX 12，借 PIX 的 GPU 时间线打造便于取证的实验平台。',
+  },
+  {
+    title: '现代图形特性全家桶',
+    body: '网格着色器、时间性抗锯齿、可变速率着色（VRS tier 2）、DLSS / FSR / XeSS 升频与多帧生成。升频与帧生成各抽成一层抽象，配置里一个 backend 就能切。',
+  },
+  {
+    title: '混合光追，仍在早期',
+    body: '走光线重建与「NRD 降噪 + 独立升频」双轨，共用一份引导缓冲。降噪、超分当前场景已跑通，但残存的黑色区域与完整镜面材质仍在收尾，方案尚未标完成。',
+  },
+  {
+    title: '文档先于代码',
+    body: '设计意图与数据流写在文档里，源码注释只保留读码即会踩坑的约束。known_bugs.md 与 rt_plan.md 的篇幅都远超实现代码。',
+  },
+];
+
+const status = [
+  { label: '网格着色器 / mesh pipeline', state: '已有实现', note: '实心方块切割走 mesh shader，不再用原版多重间接绘制' },
+  { label: 'TAA / DLSS / FSR / XeSS', state: '已有实现', note: '升频抽成抽象层，三家走同一套 Plan' },
+  { label: '帧生成（DLSSG 等）', state: '已有实现', note: '多帧生成与 hudless 合成，UI 资源按帧注册' },
+  { label: 'VRS tier 2', state: '已有实现', note: '自动控制' },
+  { label: '光追降噪与超分（S4）', state: '进行中', note: 'NRD 手写后端、DLSS-D、引导缓冲；黑色区域未解决' },
+  { label: '混合路径追踪 / 光谱', state: '仅计划', note: '方案文档写到 v3.2，尚无实现' },
+  { label: 'Shaderpack', state: '待开始', note: '路线图末段' },
+];
+
+const roadmap = ['TAA', 'DLAA / DLSS', 'Mesh', 'VRS tier 2', 'DLSSG', 'Shaderpack'];
+---
+
+<BaseLayout title="Illusion — DirectX 12 图形实验项目 - NoTuring_Steve 的个人页面" description="Illusion（幻光影现）：基于 DirectX 12 的 Minecraft NeoForge 模组，把现代图形技术带进游戏">
+    <Fragment slot="head"><link rel="stylesheet" href="/assets/style/project.css"></Fragment>
+
+    <!-- 项目切换 -->
+    <nav class="proj-related" aria-label="项目导航">
+        <div class="proj-related-title">项目 / Projects</div>
+        <div class="proj-related-links">
+            <a class="proj-related-link" href="/projects/neolectrum">Neolectrum</a>
+            <a class="proj-related-link" href="/projects/illusion" aria-current="page">Illusion</a>
+            <a class="proj-related-link" href="/projects/mcee">Minecraft Earth Engine</a>
+            <a class="proj-related-link" href="/projects/ezminecraftlauncher">EzMinecraftLauncher</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="proj-hero">
+        <img class="proj-logo wide" src="/assets/pictures/illusion-logo.jpg" alt="Illusion 幻光影现 logo">
+        <div class="proj-hero-text">
+            <div class="proj-eyebrow">项目 / Projects</div>
+            <h1>Illusion</h1>
+            <p class="proj-sub">幻光影现 · DirectX 12 图形实验项目</p>
+            <p class="proj-desc">
+                一个基于微软 <strong>DirectX 12</strong> 后端的 Minecraft NeoForge 模组，
+                目标是把高级图形特性带进游戏：网格着色器、时间性抗锯齿、
+                DLSS / FSR / XeSS，以及仍在早期的光线追踪。
+                它借 DirectX 在 Windows 上的优势与 <strong>PIX</strong> 诊断工具，
+                打造一个便于实验与取证的图形平台。
+            </p>
+            <div class="proj-badges">
+                <span class="proj-badge">Powered by DirectX 12</span>
+                <span class="proj-badge">C++26</span>
+                <span class="proj-badge">NeoForge</span>
+                <span class="proj-badge warn">实验性 · 永久 Alpha</span>
+            </div>
+            <div class="proj-actions">
+                <a class="proj-btn primary" href={repo}>源码仓库</a>
+                <a class="proj-btn" href={docs}>设计文档</a>
+                <a class="proj-btn" href={mcmod}>MC 百科</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 事实表 -->
+    <section class="proj-facts">
+        {facts.map((f) => (
+            <div class="fact">
+                <div class="fact-k">{f.k}</div>
+                <div class="fact-v">{f.v}</div>
+            </div>
+        ))}
+    </section>
+
+    <!-- 它是什么 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">它是什么</h2>
+        <p>
+            <strong>Illusion（幻光影现）</strong>是 <strong>DXEGP</strong>（DirectX Experimental Graphics Project）
+            的产物之一。这个项目的目的是以尽可能激进的起点，在 Minecraft 上搭建一个现代工业图形技术的实验平台，
+            验证前沿图形技术在 Minecraft 里的表现。由于定位是实验，它很可能永远不会有稳定版，维持永久 Alpha。
+        </p>
+        <p>
+            项目接在 <a href={dxmod}>DirectXMod</a> 的基础上。之所以不用 wgpu 那条线，是因为在
+            <a href="/projects/neolectrum">Neolectrum</a> 的实践中意识到 wgpu 的能力边界，
+            于是换到 Windows 平台特化的 DirectX 12。
+        </p>
+        <p class="proj-note">
+            这套东西真正的优势不在帧率。「换 API 能提升光追性能」这个假设已经被否证 ——
+            GPU 侧的瓶颈不因 API 改变。继续走 D3D12 的理由是实验价值、平台整合，以及 PIX 的 GPU 时间线。
+        </p>
+    </section>
+
+    <!-- 核心特性 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">核心特性</h2>
+        <div class="proj-grid">
+            {highlights.map((h) => (
+                <div class="proj-card">
+                    <h3>{h.title}</h3>
+                    <p>{h.body}</p>
+                </div>
+            ))}
+        </div>
+    </section>
+
+    <!-- 架构 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">架构</h2>
+        <p>从游戏进程到 GPU，调用会穿过这几层：</p>
+        <div class="proj-layers">
+            {layers.map((l, i) => (
+                <div class="layer">
+                    <div class="layer-idx">{i + 1}</div>
+                    <div class="layer-body">
+                        <div class="layer-name">{l.name}</div>
+                        <div class="layer-desc">{l.desc}</div>
+                    </div>
+                </div>
+            ))}
+        </div>
+        <h3 class="proj-h3">开发路线图</h3>
+        <div class="proj-tags">
+            {roadmap.map((s, i) => <span class={'proj-tag' + (i === roadmap.length - 1 ? ' tag-pending' : '')}>{s}</span>)}
+        </div>
+        <p class="proj-note">
+            native 侧叫 <a href={mcdr}>MCDR</a>，是单独的动态库仓库。
+            mod 与 native 之间是纯 C ABI + Java 25 的 FFM，全仓库没有 JNI 的 <code>native</code> 声明 ——
+            上一代「115 个 static native + 2158 行 JNI 桥」的设计已经被替换掉。
+        </p>
+    </section>
+
+    <!-- 开发状态 -->
+    <section class="proj-section">
+        <h2 class="proj-h2">开发状态</h2>
+        <div class="proj-status">
+            {status.map((s) => (
+                <div class="status-row">
+                    <div class="status-label">{s.label}</div>
+                    <div class={'status-state ' + (s.state === '仅计划' || s.state === '待开始' ? 'dropped' : s.state === '已有实现' ? 'done' : 'wip')}>{s.state}</div>
+                    <div class="status-note">{s.note}</div>
+                </div>
+            ))}
+        </div>
+        <p class="proj-note">
+            项目采用 vibe coding 的方式开发：真人负责规划架构与审核，AI 承担大部分实现。
+            这是实验性项目，不承诺稳定版与生产可用性。
+        </p>
+    </section>
+
+    <!-- 参与 -->
+    <section class="proj-section proj-cta">
+        <h2 class="proj-h2">参与贡献</h2>
+        <p>
+            项目仍在早期，设计文档按子系统组织，从 <code>docs/overview.md</code> 开始读。
+            想深入某个子系统，先读对应的设计文档，再看源码里那几条「读码即会踩坑」的约束。
+        </p>
+        <div class="proj-actions">
+            <a class="proj-btn primary" href={repo}>GitHub</a>
+            <a class="proj-btn" href={repo + '/issues'}>问题反馈</a>
+            <a class="proj-btn" href={mcdr}>MCDR 仓库</a>
+        </div>
+    </section>
+</BaseLayout>
