@@ -104,3 +104,11 @@ const themeBootstrap = `(() => {
 <script>
     import '../appearance/navigation';
 </script>
+
+<style is:global>
+    /* Keep Android navigation live instead of waiting for large page snapshots to paint. */
+    html[data-auto-platform="material"],
+    html[data-auto-platform="material"] #main-content {
+        view-transition-name: none !important;
+    }
+</style>

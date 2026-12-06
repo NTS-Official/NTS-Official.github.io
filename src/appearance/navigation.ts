@@ -1,4 +1,4 @@
-import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
+import { swapFunctions, type TransitionBeforeSwapEvent } from 'astro:transitions/client';
 
 const appearanceAttributes = [
   'data-auto-platform', 'data-platform-preference', 'data-platform-theme', 'data-color-mode',
@@ -10,7 +10,8 @@ let previousIndicator: DOMRect | undefined;
 let focusContent = false;
 
 document.addEventListener('astro:before-swap', (event) => {
-  const { newDocument, navigationType, to } = event as TransitionBeforeSwapEvent;
+  const transition = event as TransitionBeforeSwapEvent;
+  const { newDocument, navigationType, to } = transition;
   const destination = newDocument.documentElement;
   for (const name of appearanceAttributes) {
     const value = document.documentElement.getAttribute(name);
@@ -18,18 +19,50 @@ document.addEventListener('astro:before-swap', (event) => {
   }
 
   const shell = document.querySelector('.site-shell');
-  newDocument.querySelector('.site-shell')?.toggleAttribute('data-nav-collapsed', shell?.hasAttribute('data-nav-collapsed') ?? false);
+  const nextShell = newDocument.querySelector('.site-shell');
+  nextShell?.toggleAttribute('data-nav-collapsed', shell?.hasAttribute('data-nav-collapsed') ?? false);
 
   document.querySelector<HTMLDialogElement>('.appearance-dialog[open]')?.close();
   focusContent = navigationType !== 'traverse' && !to.hash && document.activeElement?.matches('a[href]') === true;
-  previousIndicator = undefined;
-  if (reducedMotion.matches) return;
 
-  const currentIndicator = document.querySelector(indicatorSelector);
-  const nextIndicator = newDocument.querySelector(indicatorSelector);
-  if (currentIndicator?.parentElement?.getAttribute('href') !== nextIndicator?.parentElement?.getAttribute('href')) {
+  const currentNav = shell?.querySelector('#site-nav');
+  const nextNav = nextShell?.querySelector('#site-nav');
+  const currentLink = currentNav?.querySelector('a[aria-current]');
+  const nextLink = nextNav?.querySelector('a[aria-current]');
+  const currentIndicator = currentLink?.querySelector(indicatorSelector);
+  const nextIndicator = nextLink?.querySelector(indicatorSelector);
+  const nextHref = nextLink?.getAttribute('href');
+  previousIndicator = undefined;
+  if (!reducedMotion.matches && currentLink?.getAttribute('href') !== nextHref) {
     previousIndicator = currentIndicator?.getBoundingClientRect();
   }
+
+  const currentContent = shell?.querySelector<HTMLElement>('.site-main');
+  const nextContent = nextShell?.querySelector<HTMLElement>('.site-main');
+  if (!shell || !currentNav || !nextNav || !currentContent || !nextContent) return;
+
+  const selectedLink = Array.from(currentNav.querySelectorAll('a')).find(link => link.getAttribute('href') === nextHref);
+  if (nextLink && !selectedLink) return;
+
+  // The default swap detaches the fixed navigation with the old body.
+  transition.swap = () => {
+    swapFunctions.deselectScripts(newDocument);
+    swapFunctions.swapRootAttributes(newDocument);
+    swapFunctions.swapHeadElements(newDocument);
+    swapFunctions.swapBodyElement(nextContent, currentContent);
+
+    shell.setAttribute('data-section', nextShell?.getAttribute('data-section') ?? 'other');
+    if (currentLink !== selectedLink) {
+      currentLink?.removeAttribute('aria-current');
+      currentIndicator?.remove();
+      if (nextIndicator) selectedLink?.prepend(nextIndicator);
+    }
+    const selection = nextLink?.getAttribute('aria-current');
+    if (selection) selectedLink?.setAttribute('aria-current', selection);
+
+    // Astro appends a fresh screen-reader announcement after each swap.
+    document.body.querySelectorAll(':scope > .astro-route-announcer').forEach(node => node.remove());
+  };
 });
 
 document.addEventListener('astro:after-swap', () => {
