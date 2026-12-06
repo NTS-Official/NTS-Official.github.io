@@ -1,4 +1,5 @@
 import { swapFunctions, type TransitionBeforeSwapEvent } from 'astro:transitions/client';
+import { playFluentSound, prepareFluentAudio } from './fluent-audio';
 
 const appearanceAttributes = [
   'data-auto-platform', 'data-platform-preference', 'data-platform-theme', 'data-color-mode',
@@ -8,10 +9,14 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let previousIndicator: DOMRect | undefined;
 let focusContent = false;
+let slideOffset = 36;
+
+document.addEventListener('astro:before-preparation', () => { void prepareFluentAudio(); });
 
 document.addEventListener('astro:before-swap', (event) => {
   const transition = event as TransitionBeforeSwapEvent;
-  const { newDocument, navigationType, to } = transition;
+  const { newDocument, navigationType, to, direction } = transition;
+  slideOffset = direction === 'back' ? -36 : 36;
   const destination = newDocument.documentElement;
   for (const name of appearanceAttributes) {
     const value = document.documentElement.getAttribute(name);
@@ -66,8 +71,20 @@ document.addEventListener('astro:before-swap', (event) => {
 });
 
 document.addEventListener('astro:after-swap', () => {
-  if (focusContent) document.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true });
+  const content = document.getElementById('main-content');
+  if (focusContent) content?.focus({ preventScroll: true });
   focusContent = false;
+
+  const fluent = document.documentElement.dataset.platformTheme === 'fluent';
+  if (fluent) {
+    void playFluentSound('navigation');
+    if (!reducedMotion.matches) {
+      content?.animate(
+        [{ transform: `translateX(${slideOffset}px)`, opacity: 0.35 }, { transform: 'none', opacity: 1 }],
+        { duration: 240, easing: 'cubic-bezier(0.15, 0.8, 0.2, 1)' },
+      );
+    }
+  }
 
   const indicator = document.querySelector(indicatorSelector);
   const previous = previousIndicator;
@@ -83,8 +100,24 @@ document.addEventListener('astro:after-swap', () => {
   const scaleY = previous.height / target.height;
   if (Math.abs(x) < 1 && Math.abs(y) < 1 && scaleX === 1 && scaleY === 1) return;
 
-  indicator.animate(
-    [{ transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})` }, { transform: 'none' }],
-    { duration: 250, easing: 'cubic-bezier(0.2, 0.75, 0.2, 1)' },
-  );
+  const frames: Keyframe[] = [{ transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})` }];
+  if (fluent) {
+    const horizontal = Math.abs(x) > Math.abs(y);
+    const distance = Math.abs(horizontal ? x : y);
+    const length = horizontal ? target.width : target.height;
+    const stretch = 1 + Math.min(distance / (length * 3), 1.1);
+    const wide = horizontal ? stretch : 1;
+    const tall = horizontal ? 1 : stretch;
+    const middleX = x * 0.45 - (wide - 1) * target.width / 2;
+    const middleY = y * 0.45 - (tall - 1) * target.height / 2;
+    frames.push({
+      offset: 0.56,
+      transform: `translate(${middleX}px, ${middleY}px) scale(${wide}, ${tall})`,
+    });
+  }
+  frames.push({ transform: 'none' });
+  indicator.animate(frames, {
+    duration: fluent ? 320 : 250,
+    easing: fluent ? 'cubic-bezier(0.2, 0.5, 0.2, 1)' : 'cubic-bezier(0.2, 0.75, 0.2, 1)',
+  });
 });

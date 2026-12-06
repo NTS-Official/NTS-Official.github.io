@@ -12,6 +12,10 @@ import { platformThemes } from '../appearance/settings';
                 <option value="">跟随设备</option>
                 {Object.entries(platformThemes).map(([id, label]) => <option value={id}>{label}</option>)}
             </select>
+            <label class="appearance-sound-option" hidden>
+                <input type="checkbox" name="fluent-sounds">
+                Fluent 交互音效
+            </label>
             <div class="appearance-actions">
                 <button class="appearance-button" type="button" data-appearance-close>关闭</button>
                 <button class="appearance-button appearance-primary" type="submit" value="apply">应用</button>
@@ -21,6 +25,7 @@ import { platformThemes } from '../appearance/settings';
 </div>
 
 <script>
+    import { fluentAudioEnabled, playFluentSound, saveFluentAudioPreference } from '../appearance/fluent-audio';
     import { platformPreferenceKey, platformThemes } from '../appearance/settings';
 
     const root = document.documentElement;
@@ -34,13 +39,17 @@ import { platformThemes } from '../appearance/settings';
             const collapsed = siteShell.toggleAttribute('data-nav-collapsed');
             navToggle.setAttribute('aria-expanded', String(!collapsed));
             navToggle.setAttribute('aria-label', collapsed ? '展开导航' : '收起导航');
+            void playFluentSound('pane');
         });
     }
 
     const dialog = appearance?.querySelector('dialog');
+    const form = dialog?.querySelector('form');
     const preference = dialog?.querySelector('select');
+    const soundOption = form?.querySelector<HTMLLabelElement>('.appearance-sound-option');
+    const soundPreference = soundOption?.querySelector('input');
     const openButton = appearance?.querySelector<HTMLButtonElement>('[data-appearance-open]');
-    if (appearance && dialog && preference && openButton && typeof dialog.showModal === 'function') {
+    if (appearance && dialog && form && preference && soundOption && soundPreference && openButton && typeof dialog.showModal === 'function') {
         const colorPreference = matchMedia('(prefers-color-scheme: dark)');
         let applyControlColorMode: (() => void) | undefined;
         colorPreference.addEventListener('change', ({ matches }) => {
@@ -49,8 +58,15 @@ import { platformThemes } from '../appearance/settings';
         });
         appearance.hidden = false;
         let trigger: HTMLElement = openButton;
+        const showSoundOption = () => {
+            soundOption.hidden = (preference.value || root.dataset.autoPlatform) !== 'fluent'
+                || typeof AudioContext !== 'function';
+        };
+        preference.addEventListener('change', showSoundOption);
         const open = () => {
             preference.value = root.dataset.platformPreference ?? '';
+            soundPreference.checked = fluentAudioEnabled();
+            showSoundOption();
             dialog.showModal();
         };
         openButton.addEventListener('click', open);
@@ -95,28 +111,29 @@ import { platformThemes } from '../appearance/settings';
         };
 
         dialog.querySelector('[data-appearance-close]')?.addEventListener('click', () => dialog.close());
-        dialog.addEventListener('close', () => {
-            if (dialog.returnValue === 'apply') {
-                dialog.returnValue = '';
-                const choice = Object.hasOwn(platformThemes, preference.value) ? preference.value : '';
-                try {
-                    if (choice) localStorage.setItem(platformPreferenceKey, choice);
-                    else localStorage.removeItem(platformPreferenceKey);
-                } catch {
-                    // 存储被禁用时，选择仍在当前页面生效。
-                }
-                root.dataset.platformPreference = choice;
-                const platform = choice || root.dataset.autoPlatform || 'classic';
-                if (platform !== root.dataset.platformTheme) {
-                    root.dataset.platformTheme = platform;
-                    document.querySelector('.site-shell')?.removeAttribute('data-nav-collapsed');
-                    navToggle?.setAttribute('aria-expanded', 'true');
-                    navToggle?.setAttribute('aria-label', '收起导航');
-                    void loadControls();
-                }
+        form.addEventListener('submit', () => {
+            const choice = Object.hasOwn(platformThemes, preference.value) ? preference.value : '';
+            try {
+                if (choice) localStorage.setItem(platformPreferenceKey, choice);
+                else localStorage.removeItem(platformPreferenceKey);
+            } catch {
+                // 存储被禁用时，选择仍在当前页面生效。
             }
-            trigger.focus();
+            root.dataset.platformPreference = choice;
+            const platform = choice || root.dataset.autoPlatform || 'classic';
+            if (platform !== root.dataset.platformTheme) {
+                root.dataset.platformTheme = platform;
+                document.querySelector('.site-shell')?.removeAttribute('data-nav-collapsed');
+                navToggle?.setAttribute('aria-expanded', 'true');
+                navToggle?.setAttribute('aria-label', '收起导航');
+                void loadControls();
+            }
+            if (platform === 'fluent' && !soundOption.hidden) {
+                saveFluentAudioPreference(soundPreference.checked);
+                void playFluentSound('confirm');
+            }
         });
+        dialog.addEventListener('close', () => trigger.focus());
         void loadControls();
     }
 </script>
