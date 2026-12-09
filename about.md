@@ -72,7 +72,7 @@ npm run new "文章标题" -- --tags "Kotlin,Neoforge"
 | 项目 | 网址 | 资料来源 |
 | --- | --- | --- |
 | Neolectrum | `/projects/neolectrum` | 仓库 `NTS-Official/wgpu-mc-neo` |
-| Illusion | `/projects/illusion` | 仓库 `NTS-Official/Illusion` 的 `docs/README_ZH.md` 与开发日志 |
+| Illusion | `/projects/illusion` | 仓库 `DXEGP/Illusion` 的 `docs/README_ZH.md` 与开发日志 |
 | Minecraft Earth Engine | `/projects/mcee` | 本地仓库 `D:/Projects/MinecraftMod/MinecraftEarthEngine/docs/`；仓库私有，页面不含源码链接 |
 | EzMinecraftLauncher | `/projects/ezminecraftlauncher` | 仓库 `NTS-Official/EzMinecraftLauncher` 的 README 与 `docs/overview.md` |
 

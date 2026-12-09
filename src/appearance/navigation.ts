@@ -1,5 +1,6 @@
 import { swapFunctions, type TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { playFluentSound, prepareFluentAudio } from './fluent-audio';
+import { animateFluentIndicator, finishFluentIndicator, type IndicatorPosition } from './fluent-indicator';
 
 const appearanceAttributes = [
   'data-auto-platform', 'data-platform-preference', 'data-platform-theme', 'data-color-mode',
@@ -7,11 +8,12 @@ const appearanceAttributes = [
 const indicatorSelector = '.site-nav-indicator';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-let previousIndicator: DOMRect | undefined;
+let previousIndicator: IndicatorPosition | undefined;
 let focusContent = false;
 let slideOffset = 36;
 
 document.addEventListener('astro:before-preparation', () => { void prepareFluentAudio(); });
+reducedMotion.addEventListener('change', ({ matches }) => { if (matches) finishFluentIndicator(); });
 
 document.addEventListener('astro:before-swap', (event) => {
   const transition = event as TransitionBeforeSwapEvent;
@@ -38,8 +40,14 @@ document.addEventListener('astro:before-swap', (event) => {
   const nextIndicator = nextLink?.querySelector(indicatorSelector);
   const nextHref = nextLink?.getAttribute('href');
   previousIndicator = undefined;
-  if (!reducedMotion.matches && currentLink?.getAttribute('href') !== nextHref) {
-    previousIndicator = currentIndicator?.getBoundingClientRect();
+  if (currentLink?.getAttribute('href') !== nextHref) {
+    finishFluentIndicator();
+    if (currentIndicator && currentNav && !reducedMotion.matches) {
+      previousIndicator = {
+        bounds: currentIndicator.getBoundingClientRect(),
+        pane: currentNav.getBoundingClientRect(),
+      };
+    }
   }
 
   const currentContent = shell?.querySelector<HTMLElement>('.site-main');
@@ -89,35 +97,25 @@ document.addEventListener('astro:after-swap', () => {
   const indicator = document.querySelector(indicatorSelector);
   const previous = previousIndicator;
   previousIndicator = undefined;
-  if (!indicator || !previous?.width || !previous.height || reducedMotion.matches) return;
+  if (!indicator || !previous?.bounds.width || !previous.bounds.height || reducedMotion.matches) return;
 
   const target = indicator.getBoundingClientRect();
   if (!target.width || !target.height) return;
 
-  const x = previous.left - target.left;
-  const y = previous.top - target.top;
-  const scaleX = previous.width / target.width;
-  const scaleY = previous.height / target.height;
+  if (fluent) {
+    const pane = indicator.closest('#site-nav');
+    if (pane) animateFluentIndicator(indicator, previous, { bounds: target, pane: pane.getBoundingClientRect() });
+    return;
+  }
+
+  const x = previous.bounds.left - target.left;
+  const y = previous.bounds.top - target.top;
+  const scaleX = previous.bounds.width / target.width;
+  const scaleY = previous.bounds.height / target.height;
   if (Math.abs(x) < 1 && Math.abs(y) < 1 && scaleX === 1 && scaleY === 1) return;
 
-  const frames: Keyframe[] = [{ transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})` }];
-  if (fluent) {
-    const horizontal = Math.abs(x) > Math.abs(y);
-    const distance = Math.abs(horizontal ? x : y);
-    const length = horizontal ? target.width : target.height;
-    const stretch = 1 + Math.min(distance / (length * 3), 1.1);
-    const wide = horizontal ? stretch : 1;
-    const tall = horizontal ? 1 : stretch;
-    const middleX = x * 0.45 - (wide - 1) * target.width / 2;
-    const middleY = y * 0.45 - (tall - 1) * target.height / 2;
-    frames.push({
-      offset: 0.56,
-      transform: `translate(${middleX}px, ${middleY}px) scale(${wide}, ${tall})`,
-    });
-  }
-  frames.push({ transform: 'none' });
-  indicator.animate(frames, {
-    duration: fluent ? 320 : 250,
-    easing: fluent ? 'cubic-bezier(0.2, 0.5, 0.2, 1)' : 'cubic-bezier(0.2, 0.75, 0.2, 1)',
-  });
+  indicator.animate(
+    [{ transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})` }, { transform: 'none' }],
+    { duration: 250, easing: 'cubic-bezier(0.2, 0.75, 0.2, 1)' },
+  );
 });

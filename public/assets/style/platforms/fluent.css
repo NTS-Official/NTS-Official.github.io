@@ -21,6 +21,8 @@ html[data-platform-theme="fluent"] {
     --reader-width: 75ch;
     --fluent-content: rgb(252 252 252 / 92%);
     --fluent-stroke: #00000012;
+    --fluent-subtle-secondary: #00000009;
+    --fluent-subtle-tertiary: #00000006;
     --fluent-mica-tint: rgb(243 245 250 / 79%);
     --fluent-acrylic-solid: #f8f8f8;
     --fluent-acrylic-tint: rgb(248 248 248 / 76%);
@@ -44,6 +46,8 @@ html[data-platform-theme="fluent"][data-color-mode="dark"] {
     --border-light: #474747;
     --fluent-content: rgb(38 38 38 / 91%);
     --fluent-stroke: #ffffff18;
+    --fluent-subtle-secondary: #ffffff0f;
+    --fluent-subtle-tertiary: #ffffff0a;
     --fluent-mica-tint: rgb(32 32 32 / 81%);
     --fluent-acrylic-solid: #2c2c2c;
     --fluent-acrylic-tint: rgb(44 44 44 / 76%);
@@ -135,7 +139,7 @@ html[data-platform-theme="fluent"] .site-sidebar-toggle:not([hidden]) {
     order: -1;
     display: inline-grid;
     place-items: center;
-    min-width: 36px;
+    min-width: 40px;
     min-height: 36px;
     padding: 0;
     border-color: transparent;
@@ -163,9 +167,9 @@ html[data-platform-theme="fluent"] .site-nav-link {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 40px;
-    padding: 4px 12px;
+    gap: 4px;
+    min-height: 36px;
+    padding: 4px 8px 4px 0;
     color: var(--text-primary);
     border: 1px solid transparent;
     border-radius: 4px;
@@ -188,18 +192,51 @@ html[data-platform-theme="fluent"] .site-nav-icon :is(svg, img) {
     height: 100%;
 }
 
-html[data-platform-theme="fluent"] .site-nav-link:hover {
-    background: var(--surface-hover);
+html[data-platform-theme="fluent"] .site-nav-link .site-nav-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 16px;
+}
+
+html[data-platform-theme="fluent"] .site-nav-link .site-nav-icon::after {
+    width: 16px;
+}
+
+html[data-platform-theme="fluent"] .site-nav-link:is(:hover, [aria-current]) {
+    background: var(--fluent-subtle-secondary);
 }
 
 html[data-platform-theme="fluent"] .site-nav-link:active {
     color: var(--text-secondary);
-    background: var(--border-light);
+    background: var(--fluent-subtle-tertiary);
 }
 
-html[data-platform-theme="fluent"] .site-nav-link[aria-current] {
-    background: var(--surface-hover);
-    font-weight: 600;
+html[data-platform-theme="fluent"] .site-nav-link[aria-current]:hover {
+    background: var(--fluent-subtle-tertiary);
+}
+
+html[data-platform-theme="fluent"] .site-nav-link[aria-current]:active {
+    background: var(--fluent-subtle-secondary);
+}
+
+html[data-platform-theme="fluent"] :is(.site-nav-indicator, .fluent-indicator-track) {
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+html[data-platform-theme="fluent"] .site-nav-indicator[data-fluent-indicator-moving] {
+    visibility: hidden;
+}
+
+.fluent-indicator-track {
+    display: none;
+}
+
+html[data-platform-theme="fluent"] .fluent-indicator-track {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
 }
 
 html[data-platform-theme="fluent"] .site-nav-indicator {
@@ -209,8 +246,6 @@ html[data-platform-theme="fluent"] .site-nav-indicator {
     width: 3px;
     height: 16px;
     margin-block: auto;
-    border-radius: 100vmax;
-    background: var(--accent);
 }
 
 html[data-platform-theme="fluent"] .site-nav-link:focus-visible {
@@ -285,7 +320,11 @@ html[data-platform-theme="fluent"] .site-footer {
 
 @media (min-width: 721px) {
     html[data-platform-theme="fluent"] .site-shell[data-nav-collapsed] {
-        --fluent-nav-width: 64px;
+        --fluent-nav-width: 48px;
+    }
+
+    html[data-platform-theme="fluent"] .site-shell[data-nav-collapsed] .site-nav {
+        padding-inline: 3px;
     }
 
     html[data-platform-theme="fluent"] .site-shell[data-nav-collapsed] .site-nav-link {
@@ -320,7 +359,8 @@ html[data-platform-theme="fluent"] .site-footer {
     }
 
     html[data-platform-theme="fluent"] .site-nav {
-        position: static;
+        position: relative;
+        top: auto;
         flex-direction: row;
         flex-wrap: wrap;
         padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
@@ -340,9 +380,18 @@ html[data-platform-theme="fluent"] .site-footer {
         padding-inline: 8px;
     }
 
+    html[data-platform-theme="fluent"] .site-nav-link .site-nav-icon {
+        flex-basis: 16px;
+        width: 16px;
+    }
+
+    html[data-platform-theme="fluent"] .site-nav-link[aria-current]:not(:hover, :active) {
+        background: transparent;
+    }
+
     html[data-platform-theme="fluent"] .site-nav-indicator {
         inset-inline: 0;
-        inset-block: auto 1px;
+        inset-block: auto 4px;
         width: 16px;
         height: 3px;
         margin-inline: auto;
@@ -376,7 +425,7 @@ html[data-platform-theme="fluent"] .site-footer {
         border-color: Highlight;
     }
 
-    html[data-platform-theme="fluent"] .site-nav-indicator {
+    html[data-platform-theme="fluent"] :is(.site-nav-indicator, .fluent-indicator-track) {
         forced-color-adjust: none;
         background: Highlight;
     }
